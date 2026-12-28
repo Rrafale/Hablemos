@@ -1,72 +1,56 @@
-# ¡Hablemos! : apprendre l'espagnol en parlant
+# ¡Hablemos! v2 : l'espagnol pour toute la famille
 
-Une application pour téléphone (iPhone ou Android) qui permet de discuter à voix haute avec un personnage hispanophone : Lucía (Madrid), Mateo (Séville) ou Valentina (Mexico).
+## Ce qu'il y a dans l'application
 
-- **Mode appel mains libres** : on parle, le personnage répond à voix haute, puis l'application réécoute automatiquement. C'est comme un vrai coup de fil.
-- **Bouton 🇫🇷 Aide** : on dit sa phrase en français, le personnage donne la tournure espagnole, puis on la répète et on reçoit un score de prononciation mot par mot.
-- **Corrections douces** : le personnage reformule naturellement, et une fiche explique l'erreur en français (conjugaison, ser/estar, genre…).
-- **Conseils** de prononciation, de conjugaison et de culture, en cours de conversation.
-- **Mémoire** : le personnage se souvient de ce qu'on lui a raconté d'une fois sur l'autre.
-- **Carnet automatique** : les mots nouveaux, les corrections et les phrases demandées s'y ajoutent tout seuls. On les révise à voix haute, à intervalles espacés.
-- **Conjugaison** : tableaux de 7 temps (formes irrégulières en couleur, écoute audio) et défi chronométré. Fonctionne hors ligne.
-- **12 mises en situation** : café, restaurant, médecin, entretien d'embauche, raconter ses vacances, débat…
-- **Motivation** : objectif quotidien, série de jours, niveaux et points d'expérience.
+**Pour les adultes**
+- 📚 **Leçon du jour** (5 min, sans internet) : mots en images, phrases à reconstruire avec des étiquettes, dictée, écrit corrigé (accents tolérés et signalés), prononciation vérifiée au micro, conjugaison. 19 thèmes de 4 étapes chacun.
+- 📞 **Appeler** le personnage : écran d'appel épuré, sans rien d'autre que la conversation. À la fin de l'appel, un **bilan** reprend les corrections, les phrases demandées en français (avec entraînement au micro), les nouveaux mots et les conseils.
+- 💬 **Écrire** au personnage, comme par SMS : il corrige aussi l'orthographe et les accents. On peut écrire en français quand on bloque.
+- 🧠 Carnet de révision, 🔤 conjugaison (tableaux et défi), mises en situation (café, médecin, entretien…).
 
-## Coût : 0 €
+**🔊 Écouter la prononciation (nouveau)**
+- **Voix IA naturelle** (Gemini) pour toutes les écoutes : leçons, mode écrit, corrections, bilan d'appel, carnet. Les phrases déjà écoutées sont gardées sur le téléphone et se rejouent instantanément, même hors connexion.
+- **Mode écrit lu à voix haute** : chaque message du personnage est lu automatiquement (bouton 🔊 en haut pour activer ou couper la lecture).
+- **Touche un mot** pour l'entendre seul, et 🐢 pour réécouter lentement.
+- Pendant les appels, c'est la voix du téléphone, plus rapide. Elle prend aussi le relais si la voix IA n'est pas disponible (pas de connexion, quota atteint).
+- Réglages › Voix : activer ou désactiver la voix IA et choisir parmi 8 voix.
 
-- La voix (écoute et parole) utilise les fonctions intégrées au téléphone.
-- Le « cerveau » du personnage passe par l'offre gratuite de Gemini (Google AI Studio). Pas besoin de carte bancaire.
-- L'hébergement sur GitHub Pages est gratuit.
-- Toutes les données (carnet, progression, clé) restent sur le téléphone.
+**Pour les enfants** (profil « Enfant »)
+- Grand bouton « Jouer ! », consignes **lues à voix haute en français**, exercices en images, micro, et un **album d'autocollants** à compléter.
+- À 6 ans et moins : uniquement des images, de l'écoute et de la répétition, sans lecture nécessaire. À partir de 7 ans : étiquettes à remettre dans l'ordre et choix de traductions en plus.
+- Pas de conversation avec l'IA (les conditions de Google la réservent aux adultes). Les réglages sont protégés par une petite question de calcul pour les parents.
 
-À savoir : l'offre gratuite de Google a des quotas, largement suffisants pour une personne. Si un quota est atteint, l'application bascule toute seule sur un autre modèle gratuit. Avec cette offre, Google peut utiliser les échanges pour améliorer ses services : mieux vaut ne pas y confier d'informations sensibles.
+**Profils** : chaque membre de la famille a sa propre progression. Au lancement, on choisit « Qui apprend aujourd'hui ? ».
 
----
+## Mettre à jour l'application déjà en ligne
 
-## Mettre l'application en ligne (une fois, environ 10 minutes, depuis un ordinateur)
+1. Décompresse **Hablemos.zip** sur l'ordinateur.
+2. Sur GitHub, ouvre ton dépôt `hablemos`, clique sur **Add file › Upload files** et glisse **tout le contenu** du dossier (les dossiers `css`, `js`, `icons` et les fichiers). Les anciens fichiers sont remplacés.
+3. Clique sur **Commit changes** et attends 1 à 2 minutes.
+4. Sur le téléphone, ferme complètement l'application puis rouvre-la (deux fois si l'ancienne version s'affiche encore).
 
-Le micro ne fonctionne que sur un site sécurisé (https). Le plus simple et gratuit : **GitHub Pages**.
+La progression, le carnet et la clé de la version précédente sont repris automatiquement dans le profil adulte.
 
-1. Crée un compte gratuit sur https://github.com.
-2. Clique sur **New repository** (en haut à droite, sur « + »). Nom : `hablemos`, coche **Public**, puis **Create repository**.
-3. Sur la page du dépôt, clique sur **uploading an existing file**. Glisse **tout le contenu** du dossier `hablemos` (les fichiers `index.html`, `sw.js`, `manifest.webmanifest` et les dossiers `css`, `js`, `icons`), puis clique sur **Commit changes**.
-4. Va dans **Settings › Pages**. Sous « Branch », choisis `main` et `/ (root)`, puis **Save**.
-5. Après 1 ou 2 minutes, l'adresse s'affiche : `https://TON-PSEUDO.github.io/hablemos/`
+## Rapidité des appels
 
-Autre option tout aussi gratuite : https://app.netlify.com/drop (glisser-déposer le dossier, après création d'un compte).
+Dans **Réglages › Conversation avec l'IA**, laisse **« ⚡ Réponses rapides »** activé : l'app choisit alors le modèle le plus rapide (« flash-lite »), et le personnage commence à parler dès sa première phrase. Le micro s'arrête aussi tout seul après un court silence.
 
-## L'installer sur le téléphone de ta femme
+## À propos de Gemini (conversation)
 
-- **iPhone** : ouvre l'adresse dans **Safari**, puis appuie sur le bouton Partager › **Sur l'écran d'accueil**.
-- **Android** : ouvre l'adresse dans **Chrome**, puis menu ⋮ › **Installer l'application** (ou « Ajouter à l'écran d'accueil »).
+- La clé se crée gratuitement sur https://aistudio.google.com/apikey.
+- En Europe, Google n'utilise pas les échanges pour entraîner ses modèles, même avec l'offre gratuite.
+- Les conditions de Google demandent, en Europe, d'utiliser l'offre payante quand on met une application à disposition d'utilisateurs. Pour être en règle, active la facturation dans AI Studio : pour un usage familial, le coût est généralement de quelques centimes à quelques euros par mois.
 
-Au premier lancement : son prénom, son niveau, le choix du personnage, puis la clé gratuite. L'application explique comment l'obtenir sur https://aistudio.google.com/apikey : on se connecte avec un compte Google, on appuie sur « Create API key », on copie et on colle. Il faut ensuite autoriser le micro quand le téléphone le demande.
-
-## Conseils pour une voix plus naturelle
-
-- **iPhone** : Réglages › Accessibilité › Contenu énoncé › Voix › Espagnol, puis télécharge une voix « Améliorée » ou « Premium » (par exemple Mónica). Choisis-la ensuite dans les réglages de l'app.
-- **Android** : installe ou mets à jour « Services vocaux de Google » et télécharge la voix espagnole.
-
-## Mettre à jour l'application
-
-Remplace les fichiers sur GitHub (Add file › Upload files). Le téléphone récupère la nouvelle version à la prochaine ouverture. La progression n'est pas touchée.
-
-## Sauvegarde
-
-Réglages › **Sauvegarder** crée un fichier de sauvegarde, qu'on peut **Restaurer** sur un autre téléphone (le carnet, la progression et la mémoire du personnage sont conservés).
-
----
-
-### Structure du code (pour la suite avec Claude Code)
+## Structure du code
 
 | Fichier | Rôle |
 |---|---|
-| `js/app.js` | Écrans, conversation, carnet, révision, conjugaison, réglages |
-| `js/ai.js` | Appel à Gemini, choix automatique du modèle, consignes du personnage |
-| `js/speech.js` | Reconnaissance vocale et synthèse vocale du navigateur |
-| `js/conjugation.js` | Moteur de conjugaison (réguliers, diphtongues, irréguliers, 7 temps) |
-| `js/data.js` | Personnages, scénarios, niveaux, verbes, conseils de prononciation |
-| `css/style.css` | Design |
-| `sw.js`, `manifest.webmanifest` | Installation sur l'écran d'accueil et fonctionnement hors ligne |
-
-Pas de dépendance ni d'étape de compilation : ce sont des fichiers statiques. Pour tester sur ordinateur : `python3 -m http.server`, puis ouvrir http://localhost:8000 dans Chrome.
+| `js/app.js` | Profils, accueils, carnet, conjugaison, réglages |
+| `js/core.js` | Stockage, profils, progression, navigation, sons |
+| `js/lesson.js` | Moteur de leçons (génération des exercices, correction, récompenses) |
+| `js/curriculum.js` | Programme : thèmes, mots illustrés, phrases |
+| `js/convo.js` | Appel, bilan d'appel, discussion écrite |
+| `js/ai.js` | Gemini en streaming et consignes du personnage |
+| `js/speech.js` | Micro et voix du navigateur |
+| `js/conjugation.js` | Moteur de conjugaison |
+| `js/data.js` | Personnages, scénarios, vérification de la prononciation et de l'écrit |
