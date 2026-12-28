@@ -8,9 +8,13 @@
 - 💬 **Écrire** au personnage, comme par SMS : il corrige aussi l'orthographe et les accents. On peut écrire en français quand on bloque.
 - 🧠 Carnet de révision, 🔤 conjugaison (tableaux et défi), mises en situation (café, médecin, entretien…).
 
-**🔊 Écouter la prononciation (nouveau)**
+**🔁 Onglet Traduire (nouveau)** : on écrit (ou on dicte) une phrase en français, l'IA la traduit en espagnol naturel, avec un conseil si besoin. Boutons 🔊 Écouter, 🐢 Lentement, ☆ Carnet. Les traductions sont gardées dans un historique. Le bouton ⇄ inverse le sens (espagnol → français).
+
+**💬 Onglet Écrire (nouveau)** : conversation écrite avec le personnage, retrouvée telle quelle à chaque ouverture (✏️ pour en commencer une nouvelle). Si on écrit en français, le message est traduit en espagnol juste en dessous. Le personnage répond toujours en espagnol ; FR traduit sa réponse, 🔊 la lit.
+
+**🔊 Écouter la prononciation**
 - **Voix IA naturelle** (Gemini) pour toutes les écoutes : leçons, mode écrit, corrections, bilan d'appel, carnet. Les phrases déjà écoutées sont gardées sur le téléphone et se rejouent instantanément, même hors connexion.
-- **Mode écrit lu à voix haute** : chaque message du personnage est lu automatiquement (bouton 🔊 en haut pour activer ou couper la lecture).
+- **La voix ne se déclenche jamais toute seule** : il faut toucher 🔊 (sauf pendant les appels, qui sont une conversation à voix haute). Les enfants ont un bouton 🔊 pour entendre la consigne.
 - **Touche un mot** pour l'entendre seul, et 🐢 pour réécouter lentement.
 - Pendant les appels, c'est la voix du téléphone, plus rapide. Elle prend aussi le relais si la voix IA n'est pas disponible (pas de connexion, quota atteint).
 - Réglages › Voix : activer ou désactiver la voix IA et choisir parmi 8 voix.
