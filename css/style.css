@@ -565,3 +565,8 @@ body[data-screen=write] .write { height: calc(100dvh - 58px - env(safe-area-inse
 .tr-h-main b { display: block; font-size: 15px; }
 .tr-h-main small { color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .instr-say { background: #E5EEFC; border-radius: 12px; padding: 4px 8px; margin-right: 8px; font-size: 20px; vertical-align: middle; }
+
+.backup-card { display: flex; gap: 12px; background: #EAF4FF; border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; }
+.backup-card > span { font-size: 28px; }
+.backup-card small { display: block; color: #4a5a70; margin: 2px 0 6px; }
+.backup-card .row { margin: 0; }
