@@ -14,7 +14,7 @@ if (ttsSupported) {
 }
 
 /** Écoute une phrase. Résout avec le texte reconnu ('' si rien). */
-export function listen(lang, { onInterim } = {}) {
+export function listen(lang, { onInterim, autoStopMs = 0 } = {}) {
   abortListening();
   return new Promise((resolve, reject) => {
     if (!SR) return reject(Object.assign(new Error('unsupported'), { code: 'unsupported' }));
@@ -23,8 +23,9 @@ export function listen(lang, { onInterim } = {}) {
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
-    let finalText = '', lastHeard = '', settled = false;
+    let finalText = '', lastHeard = '', settled = false, silenceTimer = null;
     const done = () => {
+      clearTimeout(silenceTimer);
       if (settled) return;
       settled = true;
       if (current === rec) current = null;
@@ -39,6 +40,11 @@ export function listen(lang, { onInterim } = {}) {
       if (fin) finalText = fin;
       lastHeard = (fin + ' ' + interim).trim();
       onInterim && onInterim(lastHeard);
+      // Si la personne s'est tue depuis un moment, on termine sans attendre le délai du téléphone.
+      if (autoStopMs && lastHeard) {
+        clearTimeout(silenceTimer);
+        silenceTimer = setTimeout(() => { try { rec.stop(); } catch {} }, autoStopMs);
+      }
     };
     rec.onerror = e => {
       if (['no-speech', 'aborted', 'network-retry'].includes(e.error)) return done();
@@ -89,15 +95,17 @@ export function unlock() {
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {}
 }
 
-export function cancelSpeech() { try { ttsSupported && speechSynthesis.cancel(); } catch {} }
+export const hooks = { onCancel: null };
+export function cancelSpeech() { try { hooks.onCancel?.(); } catch {} try { ttsSupported && speechSynthesis.cancel(); } catch {} }
 export function isSpeaking() { return ttsSupported && speechSynthesis.speaking; }
 
-/** Lit un texte à voix haute. Résout à la fin de la lecture. */
-export function speak(text, { lang = 'es-ES', rate = 1, voiceURI } = {}) {
+/** Lit un texte à voix haute (en coupant ce qui est en cours, sauf avec queue: true). Résout à la fin de la lecture. */
+export function speak(text, { lang = 'es-ES', rate = 1, voiceURI, queue = false } = {}) {
   return new Promise(resolve => {
     if (!ttsSupported || !text) return resolve();
     const clean = String(text).replace(/[«»"*_]/g, '').replace(/\s+/g, ' ').trim();
-    cancelSpeech();
+    if (!clean) return resolve();
+    if (!queue) cancelSpeech();
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = lang;
     u.rate = rate;
@@ -105,9 +113,12 @@ export function speak(text, { lang = 'es-ES', rate = 1, voiceURI } = {}) {
     if (v) u.voice = v;
     let finished = false;
     const fin = () => { if (finished) return; finished = true; clearTimeout(t); resolve(); };
-    const t = setTimeout(fin, 3000 + (clean.length * 95) / rate);
+    let t;
+    u.onstart = () => { clearTimeout(t); t = setTimeout(fin, 3000 + (clean.length * 95) / rate); };
+    t = setTimeout(fin, 15000 + (clean.length * 95) / rate); // garde-fou si la lecture ne démarre jamais
     u.onend = fin;
     u.onerror = fin;
-    setTimeout(() => { try { speechSynthesis.speak(u); } catch { fin(); } }, 40);
+    if (queue) { try { speechSynthesis.speak(u); } catch { fin(); } }
+    else setTimeout(() => { try { speechSynthesis.speak(u); } catch { fin(); } }, 40);
   });
 }

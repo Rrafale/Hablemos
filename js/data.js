@@ -136,3 +136,31 @@ export function pronHints(words, max = 2) {
   }
   return out;
 }
+
+// ---------- Correction de l'écrit ----------
+export function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+
+/** Vérifie une réponse écrite : tolère les accents, l'article oublié et une petite faute de frappe. */
+export function checkWritten(target, answer) {
+  const strip = s => String(s).toLowerCase().replace(/…/g, '').replace(/[¿?¡!.,;:«»"]/g, '').replace(/\s+/g, ' ').trim();
+  const t = strip(target), a = strip(answer);
+  if (!a) return { ok: false };
+  if (t === a) return { ok: true, exact: true };
+  const nt = normalize(t), na = normalize(a);
+  if (nt === na) return { ok: true, note: 'Attention aux accents : ' + target.replace(/…/g, '') };
+  const art = /^(el|la|los|las|un|una) /;
+  if (art.test(nt) && nt.replace(art, '') === na) return { ok: true, note: "N'oublie pas l'article : " + target };
+  const d = levenshtein(nt, na);
+  if ((nt.length >= 5 && d <= 1) || (nt.length >= 14 && d <= 2)) return { ok: true, note: 'Presque parfait, petite faute : ' + target };
+  return { ok: false };
+}
