@@ -160,6 +160,7 @@ function homeAdult() {
       ${pct >= 100 ? '<p class="small goal-ok">✅ Objectif atteint, ¡enhorabuena!</p>' : ''}
     </section>
 
+    ${backupCard()}
     ${due ? `<button class="review-cta" data-act="start-review"><span>🧠</span><div><b>${due} expression${due > 1 ? 's' : ''} à revoir</b><small>Tirées de tes conversations</small></div><span>›</span></button>` : ''}
 
     <h2 class="section">Mises en situation</h2>
@@ -446,8 +447,11 @@ SCREENS.settings = {
 
       <section class="panel">
         <h3>Données</h3>
-        <p class="muted small">Tout reste sur ce téléphone. ${S.stats.lessons} leçons · ${S.stats.sentences} phrases dites · ${S.stats.minutes} min de conversation.</p>
-        <div class="row"><button class="btn small" data-act="export">⬇️ Sauvegarder</button><label class="btn small">⬆️ Restaurer<input type="file" accept="application/json" data-change="import" hidden></label></div>
+        <p class="muted small">Tout est enregistré sur ce téléphone, dans Chrome. ${S.stats.lessons} leçons · ${S.stats.sentences} phrases dites · ${S.stats.minutes} min de conversation.</p>
+        <p class="small">${persisted ? '🔒 Données protégées : Chrome ne les effacera pas de lui-même.' : persisted === false ? 'ℹ️ Chrome n\'a pas encore accordé la protection des données (il l\'accorde en général une fois l\'app installée et utilisée régulièrement). Pense aux sauvegardes.' : ''}</p>
+        <p class="small">💾 ${S.settings.lastBackup ? 'Dernière sauvegarde : ' + new Date(S.settings.lastBackup).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Aucune sauvegarde pour l\'instant.'}</p>
+        <div class="row"><button class="btn primary small" data-act="export-share">📤 Sauvegarder et envoyer</button><button class="btn small" data-act="export">⬇️ Télécharger</button><label class="btn small">⬆️ Restaurer<input type="file" accept="application/json,.json" data-change="import" hidden></label></div>
+        <p class="muted small">La sauvegarde contient tous les profils (progression, carnet, autocollants, traductions, conversation écrite). Envoie-la-toi par mail ou mets-la sur Google Drive. La clé Gemini n'y est pas, par sécurité : il faudra la recoller après une restauration. Attention : effacer les « cookies et données des sites » de Chrome efface aussi l'app.</p>
         <div class="row"><button class="btn small" data-act="switch-profile">👨‍👩‍👧 Changer de profil</button><button class="btn danger small" data-act="del-profile">Supprimer ce profil</button></div>
       </section>
     </main>${nav()}`;
@@ -490,30 +494,91 @@ ACT['del-profile'] = () => {
   go(S.profiles.length ? 'profiles' : 'newprofile');
   if (!S.profiles.length) ACT['new-profile']();
 };
+// ---------------------------------------------------------------- sauvegarde
+const PER_KEYS = ['carnet', 'memory', 'stats', 'progress', 'stickers', 'translations', 'write'];
+function backupData() {
+  const data = { app: 'hablemos', version: 3, date: new Date().toISOString(), profiles: S.profiles, per: {},
+    settings: { speed: S.settings.speed, aiVoice: S.settings.aiVoice } };
+  save(); // écrit d'abord les dernières données du profil ouvert
+  S.profiles.forEach(p => { data.per[p.id] = {}; PER_KEYS.forEach(k => (data.per[p.id][k] = store.get('p:' + p.id + ':' + k, null))); });
+  return data;
+}
+function backupFile() {
+  const blob = new Blob([JSON.stringify(backupData())], { type: 'application/json' });
+  return new File([blob], `hablemos-sauvegarde-${todayStr()}.json`, { type: 'application/json' });
+}
+function markBackup() { S.settings.lastBackup = Date.now(); S.settings.backupSnooze = 0; save(); }
 ACT.export = () => {
-  const data = { app: 'hablemos', version: 2, date: new Date().toISOString(), profiles: S.profiles, per: {} };
-  S.profiles.forEach(p => { data.per[p.id] = {}; ['carnet', 'memory', 'stats', 'progress', 'stickers'].forEach(k => (data.per[p.id][k] = store.get('p:' + p.id + ':' + k, null))); });
+  const f = backupFile();
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-  a.download = `hablemos-sauvegarde-${todayStr()}.json`;
+  a.href = URL.createObjectURL(f);
+  a.download = f.name;
   a.click();
+  markBackup();
+  toast('💾 Sauvegarde enregistrée dans tes téléchargements.', 4000);
+  if (S.screen === 'home' || S.screen === 'settings') render();
 };
+ACT['export-share'] = async () => {
+  const f = backupFile();
+  try {
+    if (!navigator.canShare?.({ files: [f] })) throw new Error('no-share');
+    await navigator.share({ files: [f], title: 'Sauvegarde ¡Hablemos!', text: 'Sauvegarde de la progression ¡Hablemos!' });
+    markBackup();
+    toast('💾 Sauvegarde envoyée.');
+    render();
+  } catch (e) {
+    if (e?.name === 'AbortError') return;
+    ACT.export();
+  }
+};
+ACT['backup-later'] = () => { S.settings.backupSnooze = Date.now(); save(); render(); };
 CHANGE.import = async el => {
   const f = el.files?.[0];
   if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (d.app !== 'hablemos' || d.version !== 2) throw new Error();
+    if (d.app !== 'hablemos' || ![2, 3].includes(d.version) || !Array.isArray(d.profiles)) throw new Error();
+    if (!confirm(`Restaurer la sauvegarde du ${new Date(d.date).toLocaleDateString('fr-FR')} ? Elle remplacera les profils et la progression actuels de ce téléphone.`)) { el.value = ''; return; }
+    S.pid = null; // pour que l'ancien profil ouvert n'écrase pas les données restaurées
     S.profiles = d.profiles;
-    Object.entries(d.per).forEach(([id, v]) => Object.entries(v).forEach(([k, val]) => val != null && store.set('p:' + id + ':' + k, val)));
+    Object.entries(d.per || {}).forEach(([id, v]) => Object.entries(v).forEach(([k, val]) => val != null && store.set('p:' + id + ':' + k, val)));
+    if (d.settings) Object.assign(S.settings, d.settings);
+    S.settings.lastBackup = Date.now();
     save();
-    toast('✅ Sauvegarde restaurée');
+    store.set('current', null);
+    toast('✅ Sauvegarde restaurée' + (S.settings.apiKey ? '' : ' : pense à recoller la clé Gemini dans les réglages.'), 5000);
     go('profiles');
   } catch { toast('Fichier de sauvegarde invalide.'); }
 };
 
+// Rappel hebdomadaire : seulement s'il y a quelque chose à perdre.
+export function backupDue() {
+  const total = S.profiles.reduce((n, p) => n + ((store.get('p:' + p.id + ':stats', null)?.xp) || 0), 0) + (S.stats?.xp || 0);
+  if (total < 30) return false;
+  const last = S.settings.lastBackup || 0, snooze = S.settings.backupSnooze || 0;
+  return Date.now() - last > 7 * 86400000 && Date.now() - snooze > 3 * 86400000;
+}
+function backupCard() {
+  if (!backupDue()) return '';
+  const last = S.settings.lastBackup;
+  return `<section class="backup-card"><span>💾</span><div><b>Pense à sauvegarder ta progression</b>
+    <small>${last ? `Dernière sauvegarde le ${new Date(last).toLocaleDateString('fr-FR')}.` : 'Aucune sauvegarde pour l\'instant.'} Si les données de Chrome sont effacées, tu pourras tout récupérer.</small>
+    <div class="row"><button class="btn primary small" data-act="export-share">Sauvegarder</button><button class="btn ghost small" data-act="backup-later">Plus tard</button></div></div></section>`;
+}
+
+// Demande à Chrome de ne jamais effacer de lui-même les données de l'app (manque de place…).
+let persisted = null;
+async function protectStorage() {
+  try {
+    if (!navigator.storage?.persist) return;
+    persisted = await navigator.storage.persisted();
+    if (!persisted) persisted = await navigator.storage.persist();
+  } catch {}
+}
+
 // ---------------------------------------------------------------- démarrage
 bindEvents();
+protectStorage();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 if (!S.profiles.length) ACT['new-profile']();
